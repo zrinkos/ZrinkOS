@@ -1,4 +1,5 @@
+# Modified by ZrinkOS on 2026-12-21: submodule URL now points to zrinkos/ZrinkOS-UI. See NOTICE.
 [submodule "UI"]
 	path = UI
-	url = https://github.com/ReCasaOS/CasaOS-UI.git
+	url = https://github.com/zrinkos/ZrinkOS-UI.git
 	branch = main

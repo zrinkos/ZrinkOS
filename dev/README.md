@@ -1,3 +1,6 @@
+> *Modified by ZrinkOS on 2026-12-21: local checkout names and the UI link
+> updated to ZrinkOS/ZrinkOS-UI. See [NOTICE](NOTICE).*
+
 # Local development stack
 
 An unprivileged Linux process stack that runs the CasaOS services from sibling checkouts, without `install.sh`, without systemd, and without writing `/etc/casaos` or `/var/run/casaos`. The dashboard talks to a Gateway on `127.0.0.1:8081`. Compose talks to a record-keeping fake Engine, not to `/var/run/docker.sock`. Storage lists two fixture disks. The file API is confined to `.dev-runtime/data`.
@@ -6,7 +9,7 @@ This is not a replacement for [CasaOS-Install](https://github.com/ReCasaOS/CasaO
 
 ## Three ways to run the dashboard
 
-From [CasaOS-UI](https://github.com/ReCasaOS/CasaOS-UI), next to this repository:
+From [ZrinkOS-UI](https://github.com/zrinkos/ZrinkOS-UI), next to this repository:
 
 | Command | What the UI talks to | Needs |
 |---|---|---|
@@ -29,13 +32,13 @@ The stack is the real Gateway, MessageBus, UserService, core, and (when cloned) 
 
 ```
 <parent>/
-  CasaOS/                  this repo; ./dev/stack.sh
+  ZrinkOS/                 this repo; ./dev/stack.sh
   CasaOS-Gateway/          required
   CasaOS-MessageBus/       required
   CasaOS-UserService/      required
   CasaOS-LocalStorage/     optional; without it, Storage is empty
   CasaOS-AppManagement/    optional; without it, the App Store is empty
-  CasaOS-UI/               optional; pnpm dev:stack
+  ZrinkOS-UI/              optional; pnpm dev:stack
 ```
 
 CasaOS-Common is a Go module, not a process.
@@ -53,7 +56,7 @@ curl -sS http://127.0.0.1:8081/ping
 
 Ready is the line `stack on 127.0.0.1:8081`. `GET /v1/users/status` on a fresh `.dev-runtime` is JSON with `initialized` false.
 
-From CasaOS-UI, one command starts the stack and Vue:
+From ZrinkOS-UI, one command starts the stack and Vue:
 
 ```sh
 pnpm dev:stack
@@ -115,7 +118,7 @@ The fake is additive. When a new AppManagement call hits a path that returns 501
 # CasaOS-Gateway
 go test ./common/
 
-# CasaOS
+# ZrinkOS
 go test ./dev/ ./dev/fakedocker/ ./pkg/utils/httper/ ./pkg/hoststats/
 
 # CasaOS-LocalStorage
@@ -124,7 +127,7 @@ go test ./pkg/utils/command/
 # CasaOS-AppManagement
 go test ./service/ -count=1
 
-# CasaOS-UI
+# ZrinkOS-UI
 pnpm exec vitest run
 ```
 

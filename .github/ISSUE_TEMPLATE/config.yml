@@ -1,8 +1,9 @@
+# Modified by ZrinkOS on 2026-12-21: point questions and issues to the ZrinkOS fork instead of upstream. See NOTICE.
 blank_issues_enabled: false
 contact_links:
   - name: App Request
     url: https://github.com/IceWhaleTech/CasaOS-AppStore/issues/new?assignees=&labels=App+Request&template=app_request.yml&title=%5BApp+Request%5D+AppName
     about: Request to add an app to the app store. The catalogue is IceWhale's, and so is its issue tracker.
   - name: Questions and ideas
-    url: https://github.com/ReCasaOS/CasaOS/issues
-    about: Ask a question or propose a change to this distribution.
+    url: https://github.com/zrinkos/ZrinkOS/issues
+    about: Ask a question or propose a change to ZrinkOS.
