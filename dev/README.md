@@ -1,5 +1,6 @@
 > *Modified by ZrinkOS on 2026-12-21: local checkout names and the UI link
-> updated to ZrinkOS/ZrinkOS-UI. See [NOTICE](NOTICE).*
+> updated to ZrinkOS/ZrinkOS-UI; starter store seeding and the bwrap `/DATA`
+> mapping for AppManagement documented. See [NOTICE](NOTICE).*
 
 # Local development stack
 
@@ -80,7 +81,9 @@ SIGINT or SIGTERM on the stack process stops the children. Nothing should still 
 
 **Storage.** `CASAOS_LSBLK_FILE` is `.dev-runtime/lib/fake-disks.json`: two SATA disks (`/dev/vda` system, `/dev/vdb` unmounted spare). `CASAOS_FAKE_STORAGE=1` together with that file makes `mount`, `umount`, `parted`, `partprobe`, `e2label` and `sfdisk` no-ops. Alone, `CASAOS_FAKE_STORAGE=1` does nothing: the real commands still run. `mdadm`, `mkfs` and `wipefs` are not faked, so RAID and format flows fail without root. `EnableMergerFS=false`. There is no FUSE and no merge mount. LocalStorage may log `mkdir /DATA` permission denied and continue; that is expected without root.
 
-**App data.** `CASAOS_GIT_APPS_DATA` is `.dev-runtime/data/AppData`. AppManagement `DataPath` is `.dev-runtime/lib`, so catalogues and installed compose files stay out of `/var/lib/casaos`.
+**App Store.** `writeconf.sh` writes no remote `[server] appstore` URLs. When a starter store is available (directory or `store.zip`), it seeds `.dev-runtime/lib/appstore/default`, which AppManagement reads as its default store; the dashboard lists only those starter apps. `ZRINKOS_STORE` selects the source, otherwise `stack.sh` looks in `store/` and `dist/store.zip` of this checkout, sibling `ZrinkOS/` checkouts, and `ZrinkOS-store` or `store` next to the repositories. With no store the App Store is empty and `stack.sh` prints a warning.
+
+**App data.** `CASAOS_GIT_APPS_DATA` is `.dev-runtime/data/AppData`. AppManagement `DataPath` is `.dev-runtime/lib`, so catalogues and installed compose files stay out of `/var/lib/casaos`. When `bwrap` is installed, `stack.sh` starts AppManagement in a private mount namespace that binds `.dev-runtime/data` onto `/DATA`, so compose files using `/DATA/...` volumes can install without root; the host `/DATA` is never created. Without `bwrap` it prints a warning and starts AppManagement normally, and `/DATA` installs may fail with permission denied.
 
 Production defaults do not change when those environment variables and config keys are unset.
 
@@ -95,7 +98,7 @@ Production defaults do not change when those environment variables and config ke
 | `CASAOS_GIT_APPS_DATA` | `.dev-runtime/data/AppData` | `/DATA/AppData` |
 | `CASAOS_RCLONE_SOCKET` | `.dev-runtime/run/rclone.sock` | the packaged rclone socket |
 
-A parent `DOCKER_HOST` is overwritten. The host `/var/run/docker.sock` is never inspected.
+A parent `DOCKER_HOST` is overwritten. The host `/var/run/docker.sock` is never inspected. `stack.sh` reads `ZRINKOS_STORE` (optional) for the starter store described above; it does not export it.
 
 ## Growing the fake Engine
 

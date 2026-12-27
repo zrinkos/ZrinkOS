@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
+# Modified by ZrinkOS on 2026-12-21: seed the local default App Store and drop upstream store URLs. See NOTICE.
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-	echo "usage: writeconf.sh DEVROOT CASAOS_REPO" >&2
+if [[ $# -ne 2 && $# -ne 3 ]]; then
+	echo "usage: writeconf.sh DEVROOT CASAOS_REPO [STORE_SOURCE]" >&2
 	exit 1
 fi
 
 DEVROOT=$(cd "$1" && pwd)
 CASAOS_REPO=$(cd "$2" && pwd)
+STORE_SOURCE="${3:-${ZRINKOS_STORE:-}}"
 SHELL="$CASAOS_REPO/build/sysroot/usr/share/casaos/shell"
 ETC="$DEVROOT/etc"
 RUN="$DEVROOT/run"
@@ -15,8 +17,53 @@ LIB="$DEVROOT/lib"
 LOG="$DEVROOT/log"
 DATA="$DEVROOT/data"
 WWW="$DEVROOT/www"
+DEFAULT_STORE="$LIB/appstore/default"
 
 mkdir -p "$ETC" "$RUN" "$LIB" "$LOG" "$DATA" "$DATA/AppData" "$WWW" "$LIB/db" "$LIB/conf" "$LIB/appstore" "$LIB/apps"
+
+# Seed the local default store from the ZrinkOS starter store when a source is
+# given (a directory or a store zip): AppManagement reads it as $AppStorePath/default.
+seed_store() {
+	local source=$1
+	if [[ -z "$source" ]]; then
+		echo "warning: ZRINKOS_STORE is not set; the dev App Store has no starter apps" >&2
+		return 0
+	fi
+	if [[ ! -e "$source" ]]; then
+		echo "warning: store not found at $source; the dev App Store has no starter apps" >&2
+		return 0
+	fi
+	rm -rf "$DEFAULT_STORE"
+	mkdir -p "$DEFAULT_STORE"
+	if [[ -d "$source" ]]; then
+		cp -R "$source/." "$DEFAULT_STORE/"
+	elif [[ "$source" == *.zip ]]; then
+		if command -v python3 >/dev/null 2>&1; then
+			python3 - "$source" "$DEFAULT_STORE" <<'PY'
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    archive.extractall(sys.argv[2])
+PY
+		elif command -v unzip >/dev/null 2>&1; then
+			unzip -q "$source" -d "$DEFAULT_STORE"
+		else
+			rm -rf "$DEFAULT_STORE"
+			echo "warning: cannot extract $source (need python3 or unzip); the dev App Store has no starter apps" >&2
+			return 0
+		fi
+	else
+		rm -rf "$DEFAULT_STORE"
+		echo "warning: store at $source is neither a directory nor a .zip; the dev App Store has no starter apps" >&2
+		return 0
+	fi
+	if [[ ! -d "$DEFAULT_STORE/Apps" ]]; then
+		rm -rf "$DEFAULT_STORE"
+		echo "warning: $source has no Apps/ directory; the dev App Store has no starter apps" >&2
+	fi
+}
+seed_store "$STORE_SOURCE"
 
 cat >"$ETC/gateway.ini" <<EOF
 [common]
@@ -84,10 +131,6 @@ LogFileExt=log
 AppStorePath=$LIB/appstore
 AppsPath=$LIB/apps
 DataPath=$LIB
-
-[server]
-appstore = https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@gh-pages/store/main.zip
-appstore = https://github.com/bigbeartechworld/big-bear-casaos/archive/refs/heads/master.zip
 EOF
 
 cat >"$ETC/casaos.conf" <<EOF
