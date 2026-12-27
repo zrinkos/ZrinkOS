@@ -248,6 +248,7 @@ spawn_app_management() {
 			--chdir "$module" \
 			"$(command -v go)" run . -c "$DEVROOT/etc/app-management.conf"
 	) &
+	PIDS+=("$!")
 }
 
 if [[ -d "$PARENT/CasaOS-AppManagement" ]]; then
