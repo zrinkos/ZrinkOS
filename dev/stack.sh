@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by ZrinkOS on 2026-12-21: seed the starter store and map /DATA for AppManagement with bwrap. See NOTICE.
 set -euo pipefail
 
 if [[ "$(uname -s)" != "Linux" ]]; then
@@ -15,6 +16,18 @@ CASAOS_REPO=$(cd "$HERE/.." && pwd)
 PARENT=$(cd "$CASAOS_REPO/.." && pwd)
 DEVROOT="$CASAOS_REPO/.dev-runtime"
 WRITECONF="$HERE/writeconf.sh"
+
+# The starter store for the dev App Store: ZRINKOS_STORE (directory or store.zip),
+# a store in this checkout, or a sibling export next to the repositories.
+STORE_SOURCE="${ZRINKOS_STORE:-}"
+if [[ -z "$STORE_SOURCE" ]]; then
+	for candidate in "$CASAOS_REPO/store" "$CASAOS_REPO/dist/store.zip" "$PARENT/ZrinkOS-store" "$PARENT/ZrinkOS/store" "$PARENT/ZrinkOS/dist/store.zip" "$PARENT/store" "$PARENT/store.zip"; do
+		if [[ -d "$candidate" || -f "$candidate" ]]; then
+			STORE_SOURCE="$candidate"
+			break
+		fi
+	done
+fi
 
 need() {
 	if [[ ! -d "$PARENT/$1" ]]; then
@@ -38,7 +51,7 @@ fi
 mkdir -p "$DEVROOT/run"
 rm -f "$DEVROOT/run/"*.url "$DEVROOT/run/"*.pid "$DEVROOT/run/internal.secret" "$DEVROOT/run/docker.sock"
 
-bash "$WRITECONF" "$DEVROOT" "$CASAOS_REPO"
+bash "$WRITECONF" "$DEVROOT" "$CASAOS_REPO" "$STORE_SOURCE"
 
 export CASAOS_RCLONE_SOCKET="$DEVROOT/run/rclone.sock"
 export RCLONE_CONFIG="$DEVROOT/lib/rclone.conf"
@@ -205,8 +218,40 @@ else
 	echo "warning: rclone not on PATH; cloud drives will be empty" >&2
 fi
 
+# AppManagement creates /DATA/AppData for app volumes: map the dev data
+# directory onto /DATA inside a private mount namespace so a non-root stack can
+# install apps whose compose file names /DATA without touching the host.
+spawn_app_management() {
+	local module="$PARENT/CasaOS-AppManagement"
+	if ! command -v bwrap >/dev/null 2>&1; then
+		echo "warning: bwrap not found; AppManagement runs without /DATA mapped to $DEVROOT/data and /DATA installs may fail" >&2
+		spawn "$module" . -c "$DEVROOT/etc/app-management.conf"
+		return
+	fi
+	mkdir -p "$DEVROOT/data"
+	(
+		export CASAOS_CONFIG_PATH="$DEVROOT/etc"
+		exec setsid bwrap \
+			--die-with-parent \
+			--bind /usr /usr \
+			--bind /etc /etc \
+			--bind /home /home \
+			--bind /tmp /tmp \
+			--dev /dev \
+			--proc /proc \
+			--symlink usr/bin /bin \
+			--symlink usr/sbin /sbin \
+			--symlink usr/lib /lib \
+			--symlink usr/lib64 /lib64 \
+			--bind "$PARENT" "$PARENT" \
+			--bind "$DEVROOT/data" /DATA \
+			--chdir "$module" \
+			"$(command -v go)" run . -c "$DEVROOT/etc/app-management.conf"
+	) &
+}
+
 if [[ -d "$PARENT/CasaOS-AppManagement" ]]; then
-	spawn "$PARENT/CasaOS-AppManagement" . -c "$DEVROOT/etc/app-management.conf"
+	spawn_app_management
 	REQUIRED+=("${PIDS[-1]}")
 	wait_file "$DEVROOT/run/app-management.url" "${PIDS[-1]}" app-management
 else

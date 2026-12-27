@@ -30,8 +30,13 @@ ZrinkOS modifications (2026-12-21):
   that carries the ZrinkOS README and branding.
 - .github/ISSUE_TEMPLATE/config.yml: questions/issues contact link points to
   zrinkos/ZrinkOS.
-- No functional source code changes yet. The Go module path remains
-  github.com/ReCasaOS/CasaOS for compatibility with the upstream sibling
-  components.
+- pkg/feeds/feeds.go: default footer feed points at
+  https://github.com/zrinkos/ZrinkOS-Install/releases.atom instead of upstream.
+- dev/writeconf.sh, dev/stack.sh, dev/README.md and dev/writeconf_test.go: the
+  dev stack seeds the local ZrinkOS starter store as the default App Store
+  (instead of upstream app store URLs) and runs AppManagement with
+  .dev-runtime/data bound to /DATA when bwrap is available.
+- The Go module path remains github.com/ReCasaOS/CasaOS for compatibility with
+  the upstream sibling components.
 
 All ZrinkOS changes are offered under the Apache License, Version 2.0.

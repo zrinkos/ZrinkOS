@@ -1,3 +1,4 @@
+// Modified by ZrinkOS on 2026-12-21: default footer feed points at ZrinkOS releases. See NOTICE.
 // Package feeds keeps the RSS and Atom feeds the owner chose for the dashboard's
 // footer (CasaOS#180) and their latest headlines. A box whose owner never saved
 // the settings shows the distribution's own releases (DefaultFeed); turned off, or
@@ -35,7 +36,7 @@ const (
 
 // DefaultFeed is what a box whose owner never saved the settings shows: the
 // distribution's releases.
-const DefaultFeed = "https://github.com/ReCasaOS/CasaOS-Install/releases.atom"
+const DefaultFeed = "https://github.com/zrinkos/ZrinkOS-Install/releases.atom"
 
 // ErrInvalid is a PUT body that is not one: too many feeds, or one that is not an
 // http(s) URL. Nothing is written.
