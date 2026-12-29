@@ -1,3 +1,4 @@
+# Modified by ZrinkOS on 2026-12-29: Pointed triage at ZrinkOS instead of upstream. See NOTICE.
 name: Triage issues
 
 on:
@@ -16,7 +17,7 @@ jobs:
   triage:
     runs-on: ubuntu-latest
     # Skip forks / anywhere the key is not configured instead of hard-failing.
-    if: github.repository == 'ReCasaOS/CasaOS'
+    if: github.repository == 'zrinkos/ZrinkOS'
     steps:
       - uses: actions/github-script@v9
         env:
@@ -49,7 +50,7 @@ jobs:
             const content = `Title: ${issue.title}\n\nBody:\n${(issue.body || "").slice(0, 6000)}`;
 
             const sys = [
-              "You triage GitHub issues for CasaOS, a self-hosted home-server OS.",
+              "You triage GitHub issues for ZrinkOS, a self-hosted home-server OS.",
               "Return ONLY JSON: {\"type\": <one of " + JSON.stringify(TYPES) + ">,",
               "\"priority\": <one of " + JSON.stringify(PRIORITIES) + ">,",
               "\"areas\": <0-2 of " + JSON.stringify(AREAS) + ", most relevant components>,",
