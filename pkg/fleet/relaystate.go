@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed the inherited default relay address. See NOTICE.
+
 package fleet
 
 import (
@@ -11,8 +13,17 @@ import (
 	"strings"
 )
 
-// DefaultRelayURL is the official relay. Provisional: the owner picks the final name.
-const DefaultRelayURL = "https://relay.recasaos.org"
+// checkedRelayAddress trims and checks a relay address typed by hand; empty is refused.
+func checkedRelayAddress(relayURL string) (string, error) {
+	relayURL = trimURL(strings.TrimSpace(relayURL))
+	if relayURL == "" {
+		return "", errors.New("the relay address is required")
+	}
+	if err := ValidMasterURL(relayURL); err != nil {
+		return "", fmt.Errorf("the relay address is not valid: %w", err)
+	}
+	return relayURL, nil
+}
 
 // relayError is a message the dashboard can show as it is, still matching the
 // relay's own error with errors.Is.
@@ -215,10 +226,10 @@ func (f *Fleet) removeNode(st MasterState, box Box) {
 	}
 }
 
-// ChangeRelay moves a master running over a relay to relayURL (DefaultRelayURL
-// when empty): a fleet is created there, this box leaves the old private network
-// for the new one, and the old fleet is deleted. The same relay is allowed: a new
-// fleet there, which is how a fleet the relay forgot (ErrFleetGone) is replaced.
+// ChangeRelay moves a master running over a relay to relayURL: a fleet is
+// created there, this box leaves the old private network for the new one, and
+// the old fleet is deleted. The same relay is allowed: a new fleet there, which
+// is how a fleet the relay forgot (ErrFleetGone) is replaced.
 //
 // Every other box is then marked NeedsRecode: its key stays valid, but it still
 // looks for the master on the old network, and its old code no longer works
@@ -232,12 +243,9 @@ func (f *Fleet) removeNode(st MasterState, box Box) {
 // still name the old relay, and the error says this box is off the private network
 // until the relay is changed again.
 func (f *Fleet) ChangeRelay(ctx context.Context, relayURL string) error {
-	if relayURL == "" {
-		relayURL = DefaultRelayURL
-	}
-	relayURL = trimURL(relayURL)
-	if err := ValidMasterURL(relayURL); err != nil {
-		return fmt.Errorf("the relay address is not valid: %w", err)
+	relayURL, err := checkedRelayAddress(relayURL)
+	if err != nil {
+		return err
 	}
 	n, err := f.PrivateNet()
 	if err != nil {

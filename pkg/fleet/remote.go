@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed the inherited default relay address. See NOTICE.
+
 package fleet
 
 import (
@@ -29,18 +31,14 @@ func remoteAlone(rs RelayState, masterOn bool) bool {
 }
 
 // EnableRemote gives a box with no fleet remote access: a fleet of one is
-// created at the relay (DefaultRelayURL when relayURL is empty) and this box
-// joins its private network; relay.json is flagged remote and there is no
-// master.json. Phones join it with codes later. Nothing is asked of the relay
-// before every local check passed. Already on, over this relay or as a master
-// over a relay, is left as it is.
+// created at the relay and this box joins its private network; relay.json is
+// flagged remote and there is no master.json. Phones join it with codes later.
+// Nothing is asked of the relay before every local check passed. Already on,
+// over this relay or as a master over a relay, is left as it is.
 func (f *Fleet) EnableRemote(ctx context.Context, relayURL string) error {
-	if relayURL == "" {
-		relayURL = DefaultRelayURL
-	}
-	relayURL = trimURL(relayURL)
-	if err := ValidMasterURL(relayURL); err != nil {
-		return fmt.Errorf("the relay address is not valid: %w", err)
+	relayURL, err := checkedRelayAddress(relayURL)
+	if err != nil {
+		return err
 	}
 	n, err := f.PrivateNet()
 	if err != nil {

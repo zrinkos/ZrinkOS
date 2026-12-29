@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed the inherited default relay address. See NOTICE.
+
 package fleet
 
 import (
@@ -6,7 +8,6 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io/fs"
 	"net"
 	"net/http"
@@ -440,19 +441,15 @@ func (f *Fleet) enableMaster(address, relay, fleetID, netAddr string) error {
 // give this box an address, asking every addrStep; replaced by tests.
 var addrWait, addrStep = 30 * time.Second, 500 * time.Millisecond
 
-// EnableMasterRelay turns the role on over a relay (DefaultRelayURL when
-// relayURL is empty): a fleet is created there, this box joins its private
-// network, and the master's address is this box's address on it. Nothing is
-// asked of the relay before every local check passed, and what was done is
-// undone on a later failure. A master already on over this relay is left as it
-// is; one on over another relay changes relay instead.
+// EnableMasterRelay turns the role on over a relay: a fleet is created there,
+// this box joins its private network, and the master's address is this box's
+// address on it. Nothing is asked of the relay before every local check passed,
+// and what was done is undone on a later failure. A master already on over this
+// relay is left as it is; one on over another relay changes relay instead.
 func (f *Fleet) EnableMasterRelay(ctx context.Context, relayURL string) error {
-	if relayURL == "" {
-		relayURL = DefaultRelayURL
-	}
-	relayURL = trimURL(relayURL)
-	if err := ValidMasterURL(relayURL); err != nil {
-		return fmt.Errorf("the relay address is not valid: %w", err)
+	relayURL, err := checkedRelayAddress(relayURL)
+	if err != nil {
+		return err
 	}
 	n, err := f.PrivateNet()
 	if err != nil {

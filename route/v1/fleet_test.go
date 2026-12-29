@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed the inherited default relay address. See NOTICE.
+
 package v1
 
 import (
@@ -361,10 +363,9 @@ const (
 	relayJoinKey = "join-key-a90b-0000"
 )
 
-// fakeRelay answers every relay request in process, whatever its host (the
-// official relay's included), and records the hosts asked. Its login server is
-// the host it is asked on. Its refusals quote the secret and the join key,
-// which no route may pass on.
+// fakeRelay answers every relay request in process, whatever its host, and
+// records the hosts asked. Its login server is the host it is asked on. Its
+// refusals quote the secret and the join key, which no route may pass on.
 type fakeRelay struct {
 	mu           sync.Mutex
 	hosts        []string
@@ -509,7 +510,7 @@ func relayCode() string {
 }
 
 // Ruling 19: neither an address nor a relay is refused, readably; the
-// dashboard always sends the relay it means (the official one included).
+// dashboard sends the relay the owner typed.
 func TestPutMasterWithoutAddressOrRelayIs400(t *testing.T) {
 	f, n, r := relayFixture(t)
 	code, res := callFleet(t, PutFleetMaster, http.MethodPut, "/v1/fleet/master", `{"enabled":true}`, nil)
@@ -519,13 +520,34 @@ func TestPutMasterWithoutAddressOrRelayIs400(t *testing.T) {
 	if _, on := f.MasterStatus(); on || len(r.seen()) != 0 || len(n.seen()) != 0 {
 		t.Fatalf("master %v, relay %v, network %v", on, r.seen(), n.seen())
 	}
-	// the official relay, said explicitly
-	code, res = callFleet(t, PutFleetMaster, http.MethodPut, "/v1/fleet/master", `{"enabled":true,"relay":"`+fleet.DefaultRelayURL+`"}`, nil)
-	if code != http.StatusOK || res.Data.(map[string]any)["relay"] != fleet.DefaultRelayURL {
+	// a relay, said explicitly
+	const relay = "https://relay.example"
+	code, res = callFleet(t, PutFleetMaster, http.MethodPut, "/v1/fleet/master", `{"enabled":true,"relay":"`+relay+`"}`, nil)
+	if code != http.StatusOK || res.Data.(map[string]any)["relay"] != relay {
 		t.Fatalf("enable = %d %q", code, res.Message)
 	}
-	if hosts := r.seen(); len(hosts) == 0 || hosts[0] != mustParse(fleet.DefaultRelayURL).Host {
-		t.Fatalf("the relay asked: %v, want %s", hosts, fleet.DefaultRelayURL)
+	if hosts := r.seen(); len(hosts) == 0 || hosts[0] != mustParse(relay).Host {
+		t.Fatalf("the relay asked: %v, want %s", hosts, relay)
+	}
+}
+
+func TestFleetRoutesRequireARelay(t *testing.T) {
+	relayFixture(t)
+	for _, tc := range []struct {
+		name    string
+		handler echo.HandlerFunc
+		path    string
+		body    string
+	}{
+		{"remote without relay", PutFleetRemote, "/v1/fleet/remote", `{"enabled":true}`},
+		{"remote blank relay", PutFleetRemote, "/v1/fleet/remote", `{"enabled":true,"relay":"  "}`},
+		{"relay change empty", PutFleetRelay, "/v1/fleet/relay", `{"relay":""}`},
+		{"master blank relay", PutFleetMaster, "/v1/fleet/master", `{"enabled":true,"relay":"  "}`},
+	} {
+		code, res := callFleet(t, tc.handler, http.MethodPut, tc.path, tc.body, nil)
+		if code != http.StatusBadRequest || !strings.Contains(res.Message, "the relay address is required") {
+			t.Errorf("%s = %d %q, want 400 and the relay address is required", tc.name, code, res.Message)
+		}
 	}
 }
 
@@ -714,30 +736,37 @@ func TestGetFleetSaysAnExpiredNodeKey(t *testing.T) {
 	}
 }
 
-// A dashboard tells a core that knows the relay from an older one by
-// default_relay, whatever role the box has.
-func TestGetFleetAlwaysReportsDefaultRelay(t *testing.T) {
-	check := func(name string) {
+// A dashboard tells a core that takes the relay typed by hand from an older
+// one by relay_flow, whatever role the box has; no relay is suggested.
+func TestGetFleetAlwaysReportsRelayFlow(t *testing.T) {
+	check := func(name string, data map[string]any) {
 		t.Helper()
-		_, res := callFleet(t, GetFleet, http.MethodGet, "/v1/fleet", "", nil)
-		if got := res.Data.(map[string]any)["default_relay"]; got != fleet.DefaultRelayURL {
-			t.Errorf("%s: default_relay = %v, want %s", name, got, fleet.DefaultRelayURL)
+		if data["relay_flow"] != true {
+			t.Errorf("%s: relay_flow = %v, want true", name, data["relay_flow"])
+		}
+		if _, has := data["default_relay"]; has {
+			t.Errorf("%s: status still reports default_relay: %v", name, data)
 		}
 	}
+	get := func(name string) {
+		t.Helper()
+		_, res := callFleet(t, GetFleet, http.MethodGet, "/v1/fleet", "", nil)
+		check(name, res.Data.(map[string]any))
+	}
 	relayFixture(t)
-	check("role none")
+	get("role none")
 	if code, res := callFleet(t, PutFleetMaster, http.MethodPut, "/v1/fleet/master", `{"enabled":true,"address":"https://m.example"}`, nil); code != http.StatusOK {
 		t.Fatalf("advanced = %d %q", code, res.Message)
-	} else if res.Data.(map[string]any)["default_relay"] != fleet.DefaultRelayURL {
-		t.Errorf("PUT answer without default_relay: %v", res.Data)
+	} else {
+		check("master advanced", res.Data.(map[string]any))
 	}
-	check("master advanced")
+	get("master advanced status")
 	relayFixture(t)
 	callFleet(t, PutFleetMaster, http.MethodPut, "/v1/fleet/master", `{"enabled":true,"relay":"https://relay.example"}`, nil)
-	check("master relay")
+	get("master relay")
 	relayFixture(t)
 	callFleet(t, PutFleetMember, http.MethodPut, "/v1/fleet/member", `{"code":"`+relayCode()+`"}`, nil)
-	check("member")
+	get("member")
 }
 
 // Every refusal of the relay, and a network error that quotes the join key,

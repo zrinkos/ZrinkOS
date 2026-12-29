@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed the inherited default relay address. See NOTICE.
+
 package v1
 
 import (
@@ -34,9 +36,9 @@ type statusView struct {
 	fleet.Status
 	Relay string   `json:"relay,omitempty"`
 	Net   *netView `json:"net,omitempty"`
-	// DefaultRelay is always there: it tells a core that knows the relay from an
-	// older one, even for a box with no role.
-	DefaultRelay string `json:"default_relay"`
+	// RelayFlow is always there: it tells a dashboard that this core takes the
+	// relay address typed by hand, rather than expecting a default relay.
+	RelayFlow bool `json:"relay_flow"`
 }
 
 type netView struct {
@@ -49,7 +51,7 @@ type netView struct {
 // fleetStatus is the status the fleet routes answer; the network is the box's
 // cached live state, with a master's recorded address.
 func fleetStatus() statusView {
-	s := statusView{Status: fleet.Default.Status(), DefaultRelay: fleet.DefaultRelayURL}
+	s := statusView{Status: fleet.Default.Status(), RelayFlow: true}
 	switch {
 	case s.Master != nil && s.Master.Relay != "":
 		s.Relay, s.Net = s.Master.Relay, &netView{Connected: s.Master.NetConnected, Addr: s.Master.NetAddr, Error: s.Master.NetError, State: s.Master.NetState}
@@ -70,10 +72,10 @@ func detached(ctx echo.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.WithoutCancel(ctx.Request().Context()), relayWork)
 }
 
-// PutFleetMaster turns the master role on, or off. On: over the relay given
-// (the dashboard names the official one too), or in advanced mode at an
-// address typed by hand; neither is a 400. Disabling closes every tunnel, forgets the
-// boxes and, over a relay, deletes the fleet there and leaves its network.
+// PutFleetMaster turns the master role on, or off. On: over the relay given,
+// or in advanced mode at an address typed by hand; neither is a 400. Disabling
+// closes every tunnel, forgets the boxes and, over a relay, deletes the fleet
+// there and leaves its network.
 //
 // @Summary fleet: become the master, or stop being one
 // @Accept application/json
@@ -382,8 +384,7 @@ func DeleteFleetMember(ctx echo.Context) error {
 	return ok(ctx, fleetStatus())
 }
 
-// PutFleetRemote turns remote access on, over the relay given (the official one
-// when empty), or off.
+// PutFleetRemote turns remote access on, over the relay given, or off.
 //
 // @Summary fleet: turn remote access on or off
 // @Accept application/json
