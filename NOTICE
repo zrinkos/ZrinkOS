@@ -39,4 +39,29 @@ ZrinkOS modifications (2026-12-21):
 - The Go module path remains github.com/ReCasaOS/CasaOS for compatibility with
   the upstream sibling components.
 
+ZrinkOS modifications (2026-12-29):
+- Removed inherited ReCasaOS telemetry: deleted pkg/telemetry (PostHog client,
+  state, hardware collection, tests and testdata), route/v1/telemetry.go,
+  route/v1/telemetry_test.go, pkg/modulecmd/statistics.go and its test; removed
+  the telemetry wiring from main.go and the /v1/sys/telemetry routes from
+  route/v1.go and route/v1_test.go. Added pkg/pciids with the pci.ids device
+  name lookup moved out of the telemetry package so GPU names keep working.
+  Updated comments in boot/boot.go, boot/boot_linux_test.go,
+  pkg/autoupdate/state.go, pkg/fleet/swarm_engine.go, pkg/modulecmd/failedmarker.go,
+  pkg/modulecmd/job.go, pkg/osmodule/files.go and service/system_module_image.go.
+- Removed the inherited default relay: deleted fleet.DefaultRelayURL from
+  pkg/fleet/relaystate.go, rejected empty relay addresses in ChangeRelay,
+  EnableRemote and EnableMasterRelay (pkg/fleet/remote.go, pkg/fleet/master.go),
+  replaced the default_relay status field with relay_flow in route/v1/fleet.go
+  and updated route/v1/fleet_test.go.
+- Retargeted update and module URLs from ReCasaOS/CasaOS-Install to
+  zrinkos/ZrinkOS-Install and from ReCasaOS/modules to zrinkos/modules in
+  common/constants.go, build/scripts/setup/script.d/03-setup-casaos.sh,
+  build/sysroot/etc/casaos/casaos.conf.sample, conf/conf.conf.sample and
+  service/release_notes_test.go.
+- Pointed GitHub automation at ZrinkOS: deleted .github/FUNDING.yml (ReCasaOS
+  Ko-fi), updated .github/workflows/issue-triage.yml and renamed the release job
+  in .github/workflows/release.yml.
+- Updated this NOTICE file (2026-12-29).
+
 All ZrinkOS changes are offered under the Apache License, Version 2.0.
