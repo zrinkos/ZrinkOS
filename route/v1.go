@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package route
 
 import (
@@ -148,10 +150,6 @@ func InitV1Router() http.Handler {
 			v1SysGroup.GET("/stats/:id", v1.GetStatsSeries)
 			v1SysGroup.GET("/stats/:id/alerts", v1.GetStatsAlerts)
 			v1SysGroup.PUT("/stats/:id/alerts", v1.PutStatsAlerts)
-			// Anonymous statistics: their state, the heartbeat as it would be
-			// sent, and the switch (dashboard notice and settings).
-			v1SysGroup.GET("/telemetry", v1.GetTelemetry)
-			v1SysGroup.PUT("/telemetry", v1.PutTelemetry)
 			// Push alerts: their channels, categories and disk threshold, and a
 			// test message (settings).
 			v1SysGroup.GET("/alerts", v1.GetAlerts)

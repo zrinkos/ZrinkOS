@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package fleet
 
 import (
@@ -18,8 +20,8 @@ import (
 )
 
 // SwarmEngine is what the cluster needs of the box's Docker engine. dockerEngine
-// speaks its API on the local socket, as telemetry does: a join token travels in
-// a request body, never on a command line, which every local user can read.
+// speaks its API on the local socket: a join token travels in a request body,
+// never on a command line, which every local user can read.
 type SwarmEngine interface {
 	Probe(ctx context.Context) (EngineInfo, error)
 	Init(ctx context.Context, addr string) (nodeID string, err error)

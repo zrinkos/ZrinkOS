@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package route
 
 import (
@@ -142,7 +144,7 @@ func TestTheReadinessRouteIsASysRouteBehindTheToken(t *testing.T) {
 	}
 }
 
-func TestTheTelemetryAutoUpdateAndAlertsRoutesAreSysRoutesBehindTheToken(t *testing.T) {
+func TestTheAutoUpdateAndAlertsRoutesAreSysRoutesBehindTheToken(t *testing.T) {
 	e, ok := InitV1Router().(*echo.Echo)
 	if !ok {
 		t.Fatal("InitV1Router() is not an *echo.Echo")
@@ -152,8 +154,6 @@ func TestTheTelemetryAutoUpdateAndAlertsRoutesAreSysRoutesBehindTheToken(t *test
 		registered[r.Method+" "+r.Path] = true
 	}
 	for _, route := range [][2]string{
-		{http.MethodGet, "/v1/sys/telemetry"},
-		{http.MethodPut, "/v1/sys/telemetry"},
 		{http.MethodGet, "/v1/sys/autoupdate"},
 		{http.MethodPut, "/v1/sys/autoupdate"},
 		{http.MethodGet, "/v1/sys/alerts"},

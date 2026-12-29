@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 //go:generate bash -c "mkdir -p codegen && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.12.4 -generate types,server,spec -package codegen api/casaos/openapi.yaml > codegen/casaos_api.go"
 //go:generate bash -c "mkdir -p codegen/message_bus && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.12.4 -generate types,client -package message_bus https://raw.githubusercontent.com/ReCasaOS/CasaOS-MessageBus/v0.4.19/api/message_bus/openapi.yaml > codegen/message_bus/api.go"
 package main
@@ -43,10 +45,10 @@ import (
 	"github.com/ReCasaOS/CasaOS/pkg/modulecmd"
 	"github.com/ReCasaOS/CasaOS/pkg/monitors"
 	"github.com/ReCasaOS/CasaOS/pkg/netcheck"
+	"github.com/ReCasaOS/CasaOS/pkg/pciids"
 	"github.com/ReCasaOS/CasaOS/pkg/podmancmd"
 	"github.com/ReCasaOS/CasaOS/pkg/share"
 	"github.com/ReCasaOS/CasaOS/pkg/sqlite"
-	"github.com/ReCasaOS/CasaOS/pkg/telemetry"
 	"github.com/ReCasaOS/CasaOS/pkg/trash"
 	"github.com/ReCasaOS/CasaOS/pkg/utils/file"
 	"github.com/ReCasaOS/CasaOS/pkg/utils/httper"
@@ -204,23 +206,6 @@ func main() {
 		logger.Error("the samba guest mapping could not be put back in step", zap.Error(err))
 	}
 
-	// The installer's --no-telemetry leaves a marker: fold it into
-	// telemetry.json before the API serves and before the first check. If it
-	// cannot be folded, the checks do not start: an opt-out is never lost.
-	// the statistics read the installed modules from the list the Modules page shows
-	telemetry.Default.ListModules = func() (telemetry.Modules, error) {
-		list, err := service.MyService.System().ListSystemModules()
-		if err != nil {
-			return telemetry.Modules{}, err
-		}
-		known, installed, catalogue := list.Statistics()
-		return telemetry.Modules{Known: known, Installed: installed, Catalogue: catalogue}, nil
-	}
-	if err := telemetry.Default.ApplyOffMarker(); err != nil {
-		logger.Error("anonymous statistics stay off: cannot apply the telemetry-off marker", zap.Error(err))
-	} else {
-		go telemetry.Default.Run(context.Background())
-	}
 	// Push alerts end with the dashboard's address, look for a newer release
 	// with the update button's own check while automatic updates are off, and
 	// hear from automatic updates how each attempt ended: set before those
@@ -534,7 +519,7 @@ func cachedPCIName() func(vendor, device string) string {
 		if n, ok := names.Load(vendor + device); ok {
 			return n.(string)
 		}
-		n := telemetry.Default.PCIName(vendor, device)
+		n := pciids.Name(vendor, device)
 		names.Store(vendor+device, n)
 		return n
 	}

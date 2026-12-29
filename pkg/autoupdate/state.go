@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package autoupdate
 
 import (
@@ -112,7 +114,7 @@ func (a *AutoUpdate) load() State {
 	return s
 }
 
-// save writes autoupdate.json atomically and 0600, like telemetry.json.
+// save writes autoupdate.json atomically and 0600.
 func (a *AutoUpdate) save(s State) error {
 	data, err := json.Marshal(s)
 	if err != nil {

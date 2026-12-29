@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package service
 
 import (
@@ -46,7 +48,7 @@ const (
 type imageModules struct {
 	catalogue string // the catalogue's path
 	state     string // where the flags and the jobs are
-	// failedMarkers is where a job that failed leaves its marker for the anonymous statistics (modulecmd.FailedMarkerDir)
+	// failedMarkers is where a job that failed leaves its marker (modulecmd.FailedMarkerDir)
 	failedMarkers string
 	// env: Runner (systemctl, found through PATH: imageRunner) and Gateway (the route), the module
 	// assistant's own for the rest

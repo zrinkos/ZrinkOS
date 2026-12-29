@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package modulecmd
 
 import (
@@ -7,8 +9,7 @@ import (
 	"strings"
 )
 
-// FailedMarkerDir holds one file per module whose last job failed, for the anonymous statistics:
-// the core sends it as module_failed and deletes it (pkg/telemetry).
+// FailedMarkerDir holds one file per module whose last job failed, for diagnostics.
 const FailedMarkerDir = "/var/lib/casaos/module-failed"
 
 // WriteFailedMarker writes dir/<name> (0600, dir 0700): kind, from, to, step and undo as key=value

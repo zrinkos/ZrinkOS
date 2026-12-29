@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package osmodule
 
 import (
@@ -25,7 +27,7 @@ const FilesHeader = "casaos-module-files 1"
 
 // AllowedDirs are the directories, relative to the root of the system, that a module may put files in: the unpack refuses any other destination, and the list holds no path outside them.
 // Not all of what is in them: a module puts down its program in usr/bin, its unit in a directory of units, and the sample of its configuration in etc/casaos, each directly in the
-// directory (placeOK). Nothing of /var/lib/casaos or /usr/share/casaos is in the list on purpose: the core keeps its state there (alerts, telemetry, the choices of the automatic updates,
+// directory (placeOK). Nothing of /var/lib/casaos or /usr/share/casaos is in the list on purpose: the core keeps its state there (alerts, the choices of the automatic updates,
 // the catalogue, the lists of the modules), and a module has no file in them that it should be allowed to write over.
 var AllowedDirs = []string{"usr/bin", "usr/lib/systemd/system", "lib/systemd/system", "etc/casaos"}
 

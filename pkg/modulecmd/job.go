@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package modulecmd
 
 import (
@@ -158,7 +160,7 @@ func (j *job) result(kind, step, code, undo string) {
 	j.say("%s %s %s %s %s %s %s %s", resultMarker, j.nonce, j.name, kind, step, code, undo, j.now())
 }
 
-// leaveFailedMarker leaves the marker the anonymous statistics send for a run that failed, before its RESULT line, which stays the last: a marker that
+// leaveFailedMarker leaves the marker for a run that failed, before its RESULT line, which stays the last: a marker that
 // cannot be written is said and changes nothing of the run.
 func (j *job) leaveFailedMarker(step, undo string) {
 	if step == "-" {
@@ -168,7 +170,7 @@ func (j *job) leaveFailedMarker(step, undo string) {
 		undo = "none"
 	}
 	if err := WriteFailedMarker(j.env.Roots.Path(FailedMarkerDir), j.name, j.kind, j.from, j.to, step, undo); err != nil {
-		j.say("the anonymous statistics will not hear of this failure: %v", err)
+		j.say("the failure marker could not be written: %v", err)
 	}
 }
 

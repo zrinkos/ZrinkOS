@@ -1,5 +1,7 @@
 //go:build linux
 
+// Modified by ZrinkOS on 2026-12-29: Removed inherited ReCasaOS telemetry feature. See NOTICE.
+
 package boot
 
 import (
@@ -16,13 +18,12 @@ import (
 // GODEBUG=inittrace=1 (one line to the error output for each package that has something to initialise, when it is done).
 
 // denied are the packages that the core starts itself with and that the assistant must not have run: the route package of the files starts a goroutine and a timer in its init, the route
-// package reads the description of its API, and the services, the alerts and the telemetry are the core's own state. The web framework stands for the rest of its server.
+// package reads the description of its API, and the services and the alerts are the core's own state. The web framework stands for the rest of its server.
 var denied = []string{
 	"github.com/ReCasaOS/CasaOS/route/v1",
 	"github.com/ReCasaOS/CasaOS/route",
 	"github.com/ReCasaOS/CasaOS/service",
 	"github.com/ReCasaOS/CasaOS/pkg/alerts",
-	"github.com/ReCasaOS/CasaOS/pkg/telemetry",
 	"github.com/ReCasaOS/CasaOS/codegen",
 	"github.com/ReCasaOS/CasaOS/drivers/base",
 	"github.com/labstack/echo/v4",
