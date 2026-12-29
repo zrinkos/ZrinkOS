@@ -1,3 +1,4 @@
+# Modified by ZrinkOS on 2026-12-29: Pointed the update URLs at ZrinkOS. See NOTICE.
 [app]
 PAGE_SIZE = 10
 RuntimeRootPath = runtime/
@@ -19,8 +20,8 @@ Token =
 ; includes /etc/samba/smb.casa.conf, the only file CasaOS then writes
 SambaMainConfig = managed
 USBAutoMount =
-UpdateUrl = https://github.com/ReCasaOS/CasaOS-Install/releases/latest/download/install.sh
-UpdateVersionUrl = https://github.com/ReCasaOS/CasaOS-Install/releases/latest/download/version.json
+UpdateUrl = https://github.com/zrinkos/ZrinkOS-Install/releases/latest/download/install.sh
+UpdateVersionUrl = https://github.com/zrinkos/ZrinkOS-Install/releases/latest/download/version.json
 ; true: the system image owns updates, packages, the OS upgrade and modules;
 ; the core offers no update, package or OS upgrade, and modules come from the image
 ImageManaged = false

@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Updated the expected release URL to ZrinkOS. See NOTICE.
+
 package service
 
 import (
@@ -64,7 +66,7 @@ func TestReleaseNotesShowTheNewestAndLinkTheRest(t *testing.T) {
 	if strings.Count(got, "## [") != releaseNotesShown || !strings.Contains(got, "## [0.5.211]") || strings.Contains(got, "## [0.5.210]") {
 		t.Fatalf("thirty behind:\n%s", got)
 	}
-	if !strings.HasSuffix(got, "Older versions are not shown here: [all releases](https://github.com/ReCasaOS/CasaOS-Install/releases/).\n") {
+	if !strings.HasSuffix(got, "Older versions are not shown here: [all releases](https://github.com/zrinkos/ZrinkOS-Install/releases/).\n") {
 		t.Fatalf("no link to the rest:\n%s", got)
 	}
 	// installed older than the whole list: some releases are missing from it, the link says so

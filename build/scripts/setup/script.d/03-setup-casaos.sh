@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by ZrinkOS on 2026-12-29: Pointed the update URLs at ZrinkOS. See NOTICE.
 
 set -e
 
@@ -69,8 +70,8 @@ SETUP_SCRIPT_FILEPATH="${SETUP_SCRIPT_DIRECTORY}/${SETUP_SCRIPT_FILENAME}"
 echo "✅ ${SETUP_SCRIPT_FILENAME} finished."
 
 CASAOS_CONFIG_FILE=${CASAOS_CONFIG_FILE:-/etc/casaos/casaos.conf}
-FORK_UPDATE_URL=https://github.com/ReCasaOS/CasaOS-Install/releases/latest/download/install.sh
-FORK_VERSION_URL=https://github.com/ReCasaOS/CasaOS-Install/releases/latest/download/version.json
+FORK_UPDATE_URL=https://github.com/zrinkos/ZrinkOS-Install/releases/latest/download/install.sh
+FORK_VERSION_URL=https://github.com/zrinkos/ZrinkOS-Install/releases/latest/download/version.json
 
 __set_server_config_value() {
 	local key=$1

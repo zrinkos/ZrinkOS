@@ -1,3 +1,5 @@
+// Modified by ZrinkOS on 2026-12-29: Pointed the update and module catalogue URLs at ZrinkOS forks. See NOTICE.
+
 package common
 
 const (
@@ -6,18 +8,18 @@ const (
 	RANW_NAME            = "IceWhale-RemoteAccess"
 	FORK_RELEASE_VERSION = "v0.4.95"
 	FORK_RELEASE_FILE    = "/var/lib/casaos/fork-release"
-	FORK_VERSION_URL     = "https://github.com/ReCasaOS/CasaOS-Install/releases/latest/download/version.json"
-	FORK_UPDATE_URL      = "https://github.com/ReCasaOS/CasaOS-Install/releases/latest/download/install.sh"
+	FORK_VERSION_URL     = "https://github.com/zrinkos/ZrinkOS-Install/releases/latest/download/version.json"
+	FORK_UPDATE_URL      = "https://github.com/zrinkos/ZrinkOS-Install/releases/latest/download/install.sh"
 	// The fork's releases: the list the automatic update picks a settled one from,
 	// and the base under which each release carries its own install.sh.
-	FORK_RELEASES_API = "https://api.github.com/repos/ReCasaOS/CasaOS-Install/releases?per_page=30"
-	FORK_RELEASE_BASE = "https://github.com/ReCasaOS/CasaOS-Install/releases/download/"
+	FORK_RELEASES_API = "https://api.github.com/repos/zrinkos/ZrinkOS-Install/releases?per_page=30"
+	FORK_RELEASE_BASE = "https://github.com/zrinkos/ZrinkOS-Install/releases/download/"
 	// UPDATE_UNIT is the transient systemd unit the update runs in, detached
 	// from the core it restarts: the button's and the automatic one.
 	UPDATE_UNIT = "casaos-update"
 	// MODULES_CATALOGUE_URL is the online catalogue of the modules (schema 3) the box fetches
 	// itself; there is no other address, and [modules] OnlineCatalogue = false turns it off.
-	MODULES_CATALOGUE_URL = "https://github.com/ReCasaOS/modules/releases/latest/download/catalogue-3.json"
+	MODULES_CATALOGUE_URL = "https://github.com/zrinkos/modules/releases/latest/download/catalogue-3.json"
 )
 
 // VERSION is this component's own version. The release build stamps it with the tag
